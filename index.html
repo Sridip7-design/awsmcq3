@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AWS Data & DevOps Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f7; display: flex; justify-content: center; padding: 20px; }
+        #quiz-container { background: white; max-width: 650px; width: 100%; padding: 30px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .q-header { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 20px; }
+        .opt { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #ccd1d1; border-radius: 10px; cursor: pointer; text-align: left; background: #fdfefe; transition: 0.3s; }
+        .opt:hover { background: #ebf5fb; transform: translateX(5px); }
+        .correct { background: #d5f5e3 !important; border-color: #27ae60 !important; color: #145a32; }
+        .wrong { background: #fadbd8 !important; border-color: #e74c3c !important; color: #78281f; }
+        #btn-next { float: right; padding: 12px 25px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; display: none; margin-top: 15px; }
+        #progress { font-size: 0.9rem; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="progress">Question 1 of 5</div>
+    <h2 id="question" class="q-header">Loading...</h2>
+    <div id="options"></div>
+    <button id="btn-next" onclick="loadNext()">Next →</button>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "What does feature extraction and selection reduce?",
+            a: ["Cost", "Complexity of the data", "Dimensionality", "Normalization"],
+            c: 2
+        },
+        {
+            q: "Which service integration with Amazon Athena tracks data versions and allows updates/deletes in S3?",
+            a: ["Apache Hadoop", "Apache Iceberg", "Apache Spark", "Apache Pig"],
+            c: 1
+        },
+        {
+            q: "Which role is primarily associated with exploring and analyzing player data to find hidden patterns?",
+            a: ["Data scientist", "Business user", "Data analyst", "DevOps engineer"],
+            c: 0
+        },
+        {
+            q: "Which set of services perform sentiment analysis on phone calls?",
+            a: ["S3, Transcribe, and Comprehend", "Firehose, QuickSight, and Comprehend", "Redshift, Transcribe, and Rekognition", "SageMaker, Transcribe, and Comprehend"],
+            c: 0
+        },
+        {
+            q: "What is the main difference between continuous delivery and continuous deployment?",
+            a: ["Delivery uses repo push, Deployment uses pull requests", "Delivery is automated, Deployment is manual", "Delivery has a manual checkpoint, Deployment does not", "Deployment has a manual checkpoint, Delivery does not"],
+            c: 2
+        }
+    ];
+
+    let index = 0;
+    let score = 0;
+
+    function showQuestion() {
+        const item = questions[index];
+        document.getElementById("progress").innerText = `Question ${index + 1} of ${questions.length}`;
+        document.getElementById("question").innerText = item.q;
+        const box = document.getElementById("options");
+        box.innerHTML = "";
+        document.getElementById("btn-next").style.display = "none";
+
+        item.a.forEach((txt, i) => {
+            const b = document.createElement("button");
+            b.innerText = txt;
+            b.className = "opt";
+            b.onclick = () => check(i, b);
+            box.appendChild(b);
+        });
+    }
+
+    function check(i, b) {
+        const correct = questions[index].c;
+        const all = document.querySelectorAll(".opt");
+        all.forEach(btn => btn.disabled = true);
+
+        if(i === correct) {
+            b.classList.add("correct");
+            score++;
+        } else {
+            b.classList.add("wrong");
+            all[correct].classList.add("correct");
+        }
+        document.getElementById("btn-next").style.display = "block";
+    }
+
+    function loadNext() {
+        index++;
+        if(index < questions.length) {
+            showQuestion();
+        } else {
+            document.getElementById("quiz-container").innerHTML = `<h2>Quiz Finished! 🏆</h2><p>You got ${score} out of ${questions.length} correct.</p><button onclick="location.reload()" style="padding:10px; cursor:pointer;">Try Again</button>`;
+        }
+    }
+
+    showQuestion();
+</script>
+</body>
+</html>
